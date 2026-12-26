@@ -51,6 +51,15 @@ def test_macos_prompt_and_the_fallback_to_the_brains_own_os(monkeypatch):
     assert "0-1000 grid" in system_prompt("norm1000", platform="windows")
 
 
+@pytest.mark.parametrize("platform", ["macos", "windows", "linux"])
+def test_prompt_teaches_page_sized_scrolls(platform):
+    p = system_prompt(platform=platform)
+    assert "pixel-distance scroll" in p
+    assert "75% of the screenshot height" in p
+    assert "fresh screenshot before scrolling again" in p
+    assert ("pixel-based scroll events, like a trackpad" in p) == (platform == "macos")
+
+
 def test_session_create_reads_the_platform(monkeypatch):
     async def create(**extra):
         s = Session(Config(provider="fake", decider="fake"))

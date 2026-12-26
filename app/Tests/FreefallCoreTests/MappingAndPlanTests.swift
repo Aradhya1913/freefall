@@ -97,8 +97,16 @@ import Testing
         var held = HeldState()
         let m = Mapping(shotW: 100, shotH: 100, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 100, heightPt: 100, scale: 1))
         let evs = try EventPlanner.plan(.scroll(x: 5, y: 5, dx: 0, dy: 120), mapping: m, held: &held)
-        #expect(evs[1].dy == -3)
+        #expect(evs[1].dy == -120)
         let small = try EventPlanner.plan(.scroll(x: 5, y: 5, dx: 0, dy: -5), mapping: m, held: &held)
-        #expect(small[1].dy == 1)
+        #expect(small[1].dy == 5)
+    }
+
+    @Test func scrollDistanceScalesToDisplayPixels() throws {
+        var held = HeldState()
+        let m = Mapping(shotW: 500, shotH: 500,
+                        display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 500, heightPt: 500, scale: 2))
+        let evs = try EventPlanner.plan(.scroll(x: 250, y: 250, dx: 0, dy: 375), mapping: m, held: &held)
+        #expect(evs[1].dy == -750)
     }
 }

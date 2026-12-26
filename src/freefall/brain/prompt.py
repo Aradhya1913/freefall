@@ -52,7 +52,7 @@ move X Y
 click X Y [left|right|middle] [xN]
 double X Y
 drag X1 Y1 X2 Y2
-scroll X Y DX DY          (DY > 0 scrolls down by about DY pixels)
+scroll X Y DX DY          (pixel-distance scroll; DY > 0 moves down by about DY screenshot pixels)
 type "text"               (types into the focused field; \\n for newline)
 press KEY[+KEY]           (e.g. press {modifier}+l, press return, press {modifier}+shift+t)
 hold KEY | release KEY    (modifiers only, release what you hold)
@@ -68,6 +68,7 @@ How to work:
 - Start with the single most useful command immediately; speed matters.
 - Emit only the next few commands you are confident about (at most 6), then stop. You will get a fresh screenshot showing the result.
 - End the turn after anything that changes the screen a lot (opening an app, loading a page, a dialog).
+- For a webpage, PDF or document, scroll over its main content. One page scroll should move about 75% of the visible page: set DY to about 75% of the screenshot height (positive down, negative up). Send one scroll command, then use the fresh screenshot before scrolling again; do not creep down in tiny steps.
 {shortcuts}
 - Click the center of targets. Never guess coordinates outside the screenshot.
 {draw_in_app}
@@ -109,7 +110,9 @@ answer "text"                             (a written answer card: full detail, \
 
 _PROMPTS = {
     "macos": _TEMPLATE.format(
-        os_name="macOS", modifier="cmd", shortcuts=_MAC_SHORTCUTS, draw=DRAW_SECTION, draw_in_app=DRAW_IN_APP
+        os_name="macOS", modifier="cmd",
+        shortcuts=_MAC_SHORTCUTS + "\n- The scroll command sends precise pixel-based scroll events, like a trackpad.",
+        draw=DRAW_SECTION, draw_in_app=DRAW_IN_APP
     ),
     "windows": _TEMPLATE.format(
         os_name="Windows", modifier="ctrl", shortcuts=_WINDOWS_SHORTCUTS, draw=DRAW_SECTION, draw_in_app=DRAW_IN_APP

@@ -75,7 +75,6 @@ public struct HeldState: Equatable, Sendable {
 }
 
 public enum EventPlanner {
-    public static let scrollPxPerLine = 40
     public static let typeChunk = 20  // CGEventKeyboardSetUnicodeString takes up to 20 UTF-16 units
 
     public enum PlanError: Error, Equatable { case noMapping }
@@ -116,13 +115,14 @@ public enum EventPlanner {
             evs.append(OSEvent(.mouseUp, x: bx, y: by, flags: f))
             return evs
         case .scroll(let x, let y, let dx, let dy):
-            let (gx, gy) = try g(x, y)
-            func lines(_ d: Int) -> Int {
-                guard d != 0 else { return 0 }
-                let l = -Int((Double(d) / Double(scrollPxPerLine)).rounded())
-                return l != 0 ? l : (d > 0 ? -1 : 1)
-            }
-            return [OSEvent(.mouseMove, x: gx, y: gy, flags: f), OSEvent(.scroll, x: gx, y: gy, flags: f, dx: lines(dx), dy: lines(dy))]
+            guard let m = mapping else { throw PlanError.noMapping }
+            let p = m.toGlobal(Double(x), Double(y))
+            let (dxPoints, dyPoints) = m.scaleDelta(Double(dx), Double(dy))
+            // CGEvent pixel deltas are backing pixels; preserve the screenshot's scroll distance.
+            let dxPixels = -Int((dxPoints * m.display.scale).rounded())
+            let dyPixels = -Int((dyPoints * m.display.scale).rounded())
+            return [OSEvent(.mouseMove, x: p.x, y: p.y, flags: f),
+                    OSEvent(.scroll, x: p.x, y: p.y, flags: f, dx: dxPixels, dy: dyPixels)]
         case .type(let text):
             var evs: [OSEvent] = []
             var chunk = ""
